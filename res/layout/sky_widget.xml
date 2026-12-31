@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:id="@android:id/background">
+    <ImageView android:id="@+id/sky_surface"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:contentDescription="@string/sky_hint" />
+    <LinearLayout android:id="@+id/sky_intro"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:orientation="vertical"
+        android:background="@drawable/sky_paper">
+        <ImageView android:layout_width="48dp" android:layout_height="48dp"
+            android:importantForAccessibility="no" android:src="@drawable/sky_sign" />
+        <TextView android:id="@+id/sky_caption"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textColor="#263C48" android:textSize="14sp"
+            android:text="@string/sky_hint" android:maxLines="1" />
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sky_hint">点按查看天气</string>
+    <string name="sky_small">天气实况</string>
+    <string name="sky_wide">天气预报</string>
+    <string name="sky_large">一周天气</string>
+    <string name="sky_small_desc">查看实况、三日预报、空气质量或生活指数。</string>
+    <string name="sky_wide_desc">查看未来四天、六天、六小时或多个城市的天气。</string>
+    <string name="sky_large_desc">查看当前天气和未来一周的高低温曲线。</string>
+</resources>
