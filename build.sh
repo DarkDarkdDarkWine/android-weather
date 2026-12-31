@@ -57,11 +57,12 @@ done
 src="$project/src/cn/local/skybook"
 mkdir "$stage/gen" "$stage/classes" "$stage/dex"
 "$bt/aapt2" compile --dir "$project/res" -o "$stage/resources.zip"
-assets=()
-if [[ -d "$project/assets" ]]; then assets=(-A "$project/assets"); fi
+mkdir "$stage/assets"
+if [[ -d "$project/assets" ]]; then cp -R "$project/assets/." "$stage/assets/"; fi
+if [[ "${1:-}" != --smoke ]]; then cp "$project/LICENSE" "$stage/assets/LICENSE"; fi
 "$bt/aapt2" link -o "$stage/package.apk" -I "$platform" --manifest "$project/AndroidManifest.xml" \
   --java "$stage/gen" --min-sdk-version 28 --target-sdk-version 35 \
-  ${assets[@]+"${assets[@]}"} "$stage/resources.zip"
+  -A "$stage/assets" "$stage/resources.zip"
 "$bt/aapt2" dump badging "$stage/package.apk" > "$stage/info.txt"
 grep -q "^package: name='cn.local.skybook'" "$stage/info.txt" || die "Unexpected package"
 grep -q "^minSdkVersion:'28'" "$stage/info.txt" || die "Expected minSdk 28"

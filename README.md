@@ -2,13 +2,17 @@
 
 把今天和明天的天气放在同一屏，出门前看逐小时降水概率，安排出游时看未来 15 天的气温走势。可以固定城市，也可以让天气随位置更新。
 
-**Android 9 及以上** · v1.3.1 · [选城市](#选城市) · [桌面小组件](#桌面小组件) · [更新与通知](#更新与通知) · [从源码构建](#从源码构建)
+**[下载 APK · v1.3.1](https://github.com/DarkDarkdDarkWine/android-weather/releases/download/v1.3.1/weather-1.3.1.apk)** · **Android 9 及以上** · [发行说明](https://github.com/DarkDarkdDarkWine/android-weather/releases/tag/v1.3.1) · [SHA-256](https://github.com/DarkDarkdDarkWine/android-weather/releases/download/v1.3.1/SHA256SUMS.txt)
+
+[选城市](#选城市) · [桌面小组件](#桌面小组件) · [更新与通知](#更新与通知) · [从源码构建](#从源码构建) · [许可](#许可)
 
 <p align="center">
   <img src="docs/screenshots/today.png" width="31%" alt="上海的今日和明日预报、气温曲线与逐小时降水概率">
   <img src="docs/screenshots/themes.png" width="31%" alt="八种天气插画主题的选择界面">
   <img src="docs/screenshots/widget.png" width="31%" alt="4 × 2 桌面小组件的不同布局">
 </p>
+
+**安装与更新**　用安卓手机打开下载的 `.apk` 文件。同一签名的旧版可以直接覆盖安装。如果只想查看固定城市，安装后点「添加城市」即可，无需授权定位。
 
 ## 选城市
 
@@ -67,7 +71,7 @@
 
 ## 从源码构建
 
-应用 ID 为 `cn.local.skybook`。项目使用原生 Java 和 [build.sh](build.sh)，无需 Gradle。仓库提供源码，不含预编译 APK 或签名密钥。
+应用 ID 为 `cn.local.skybook`。项目使用原生 Java 和 [build.sh](build.sh)，无需 Gradle。仓库不包含发布签名私钥。
 
 以下步骤适用于 macOS。准备 JDK 17、Android SDK Platform 35、Build Tools 37.0.0 和系统工具 `openssl`、`zip`、`shasum`。将 `JAVA_HOME` 和 `ANDROID_SDK_ROOT` 分别指向 JDK 与 SDK 的安装目录，确认项目的上级目录可写。
 
@@ -102,6 +106,17 @@ bash build.sh
 [跟随测试](tests/FollowTest.java)使用内存中的模拟数据，验证跨区移动、手动选城、定位时效与缓存切换。成功时输出 `PASS FollowTest`。实际 GPS、在线预报和系统定时需要另行验证。
 
 </details>
+
+## 许可
+
+项目作者拥有版权的代码、文档和素材采用 [MIT + NO CLAUDE 1.0](LICENSE)（`LicenseRef-MITNC-1.0`）。APK 内附完整许可文本，位于 `assets/LICENSE`。
+
+- **使用与分发**　符合许可条件的用户可以使用、修改和分发本项目。分发副本或实质性部分时须保留版权声明、许可声明及第 2 条。衍生作品也须遵守第 2 条。
+- **排除范围**　第 2 条不向 Anthropic、其关联方、代表它们行事的人员及为其利益运行的 Claude 等系统授权。独立用户为自己使用项目时仍可自行选择工具，但不能借此授权 Anthropic 留存或训练，详见第 2(c) 条。
+
+由于限制了授权对象，[MITNC-1.0](https://github.com/the-shop/mitnc/blob/main/versions/MITNC-1.0/LICENSE)属于源码可用许可，不符合 [OSI 的开源定义](https://opensource.org/osd)。
+
+[离线城市数据](NOTICE-cities.txt)和[在线预报、空气质量与地名数据](#数据来源与隐私)遵循各自的许可与服务条款。项目许可不授予额外的第三方数据或 API 使用权。
 
 ---
 
