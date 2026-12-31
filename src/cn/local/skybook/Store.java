@@ -68,6 +68,7 @@ final class Store {
         if(!follow)edit.remove("bgLocationMissed");
         edit.putString("selected",next).putBoolean("follow",follow)
             .putBoolean("locationOnly",follow && (!exists || (temporary && old.equals(next)))).apply();
+        Warnings.selectionChanged(c,selected(c));
         schedule(c);
     }
     private static void clearCache(SharedPreferences.Editor edit,String k){
@@ -79,13 +80,16 @@ final class Store {
         String k=key(a);
         list.removeIf(city->key(city).equals(k));
         SharedPreferences.Editor edit=p(c).edit();
-        if(k.equals(p(c).getString("selected",""))){
+        Weather.City previous=selected(c);
+        boolean current=previous!=null && k.equals(key(previous));
+        if(current){
             revision++;
             edit.remove("selected").remove("follow").remove("locationOnly").remove("bgLocationMissed");
         }
         saveCities(edit,list);
         clearCache(edit,k);
         edit.apply();
+        if(current)Warnings.selectionChanged(c,selected(c));
         if(list.isEmpty()){
             JobScheduler scheduler=c.getSystemService(JobScheduler.class);
             scheduler.cancel(PERIODIC);scheduler.cancel(ONCE);

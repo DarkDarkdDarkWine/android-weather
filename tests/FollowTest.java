@@ -135,5 +135,9 @@ public final class FollowTest extends ContextWrapper {
         fix.setElapsedRealtimeNanos(now + 1);
         check(!LocationFix.fresh(fix, now, false), "future fix accepted");
         System.out.println("PASS FollowTest");
+        AlertAreasTest.run();
+        System.out.println("PASS AlertAreasTest");
+        WarningFeedTest.run();
+        WarningsTest.run(new FollowTest());
     }
 }

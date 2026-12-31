@@ -1,11 +1,14 @@
 离线城市检索资料
-地名与经纬度仅用于选择天气预报网格，不应用于导航。资料已按市区匹配、筛选、去重和精简，经纬度四舍五入至小数点后两位。行政区划可能随时间变化。
+地名用于选择预报地点和匹配气象预警区域。经纬度用于选择天气预报网格，不应用于导航。资料已按市区匹配、筛选、去重和精简，经纬度四舍五入至小数点后两位。行政区划可能随时间变化。
 
-地名  Chen-Yuanmeng/China-Administrative-Divisions
+地名与行政区划代码  Chen-Yuanmeng/China-Administrative-Divisions
 https://github.com/Chen-Yuanmeng/China-Administrative-Divisions
-https://github.com/Chen-Yuanmeng/China-Administrative-Divisions/blob/master/LICENSE
+https://github.com/Chen-Yuanmeng/China-Administrative-Divisions/blob/master/LICENSE.md
 数据许可  CC0 1.0
 https://creativecommons.org/publicdomain/zero/1.0/
+
+气象预警匹配表 alert-areas.tsv 取自下列版本的中国大陆市、区县数据。将地名及其上级行政区展开为表格，行政区划代码在末尾补 0 至六位。地名不明确时不推测所属区域。
+https://github.com/Chen-Yuanmeng/China-Administrative-Divisions/blob/a189d17addb29a568335df46c79f5a6a3c02d4f3/dist/pca-code.json
 
 地名及坐标  pyecharts/geo-region-coords
 https://github.com/pyecharts/geo-region-coords

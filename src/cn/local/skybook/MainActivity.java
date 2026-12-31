@@ -21,6 +21,7 @@ public class MainActivity extends Base {
     private ScrollView sc;
     private Cities cities;
     private Settings settings;
+    private WarningPanel warnings;
     private int tab=0,day=0;
     private boolean working,hasError;
     private String status="";
@@ -28,7 +29,7 @@ public class MainActivity extends Base {
     private Weather w;
     private Weather.City city;
     private String romanKey="",latin="";
-    private final String[] labels={"今日","我的","出游","更多","更换主题","桌面小组件","天气详情"};
+    private final String[] labels={"今日","我的","出游","更多","更换主题","桌面小组件","天气详情","气象预警"};
     private final Handler h=new Handler(Looper.getMainLooper());
     private final Runnable tick=new Runnable(){public void run(){sync(false);h.postDelayed(this,60000);}};
     private int originalTop,originalBottom;
@@ -40,25 +41,35 @@ public class MainActivity extends Base {
             v.setPadding(in.getSystemWindowInsetLeft(),originalTop,in.getSystemWindowInsetRight(),originalBottom);return in;
         });
         root=box(V);add(frame,root,wide,M);setContentView(frame);
-        cities=new Cities(this);settings=new Settings(this);
-        if(state!=null){tab=state.getInt("tab");day=state.getInt("day");}
+        cities=new Cities(this);settings=new Settings(this);warnings=new WarningPanel(this);
+        if(state!=null){tab=state.getInt("tab");day=state.getInt("day");warnings.back=state.getInt("warningBack");}
+        else if(Warnings.ACTION.equals(getIntent().getAction()))tab=7;
         Store.schedule(this);render(false);
     }
-    @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putInt("tab",tab);out.putInt("day",day);}
+    @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putInt("tab",tab);out.putInt("day",day);out.putInt("warningBack",warnings.back);}
     @Override protected void onResume(){
         super.onResume();
-        if(Store.current(this)!=w || Store.following(this))render(true);
+        if(Store.current(this)!=w || Store.following(this) || tab==3 || tab==7 || warnings.changed())render(true);
         sync(false);h.postDelayed(tick,60000);
     }
     @Override protected void onPause(){h.removeCallbacks(tick);super.onPause();}
-    @Override protected void onNewIntent(Intent i){super.onNewIntent(i);go(0);sync(false);}
-    @Override public void onBackPressed(){if(tab==0)super.onBackPressed();else go(tab==4||tab==5?3:0);}
+    @Override protected void onNewIntent(Intent i){
+        super.onNewIntent(i);
+        if(Warnings.ACTION.equals(i.getAction())){warnings.back=0;go(7);}
+        else{go(0);sync(false);}
+    }
+    @Override public void onBackPressed(){if(tab==0)super.onBackPressed();else go(tab==4||tab==5?3:tab==7?warnings.back:0);}
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] res){
         super.onRequestPermissionsResult(code,names,res);
         boolean yes=res.length!=0&&res[0]==PackageManager.PERMISSION_GRANTED;
         if(code==41){if(LocationFix.allowed(this,false))cities.locate();else toast("未开启定位，可手动添加城市");}
         if(code==42){Store.p(this).edit().putBoolean("digest",yes).apply();if(!yes)toast("未开启通知");render(true);}
         if(code==43)render(true);
+        if(code==WarningPanel.PERMISSION){
+            Store.p(this).edit().putBoolean("warningDenied",!yes).apply();
+            warnings.permissionResult(yes);
+            if(!yes)toast("未开启预警通知，可在系统设置中允许「天气」发送通知");
+        }
         if(code==44){
             render(true);
             if(!LocationFix.precise(this))toast("可在系统设置中调整定位精度");
@@ -90,6 +101,7 @@ public class MainActivity extends Base {
         else refreshSaved(false);
     }
     void refreshSaved(boolean skipLocation){
+        if(!skipLocation)warnings.refresh(true);
         List<Weather.City> list=Store.cities(this);
         if(skipLocation){
             String key=Store.key(Store.selected(this));
@@ -113,13 +125,14 @@ public class MainActivity extends Base {
             });
         });
     }
-    private void sync(boolean force){
+    void sync(boolean force){
         if(!force && cities.locating())return;
         if(Store.following(this))cities.refreshLocation(force?Refresh.CURRENT:Refresh.AUTO);
         else syncWeather(force);
     }
     private void syncWeather(boolean force){
         Weather.City selected=Store.selected(this);
+        if(selected!=null)warnings.refresh(force);
         if(selected==null || working)return;
         Weather old=Store.read(this,selected);
         if(!force&&!Store.due(old,Store.INTERVAL)){
@@ -145,7 +158,8 @@ public class MainActivity extends Base {
             });
         });
     }
-    void go(int page){tab=page;render(false);}
+    void go(int page){tab=page;render(false);if(page==7)sync(false);}
+    boolean showingWarnings(){return tab==7;}
     private String roman(Weather.City c){
         if(romanKey.equals(c.name))return latin;
         romanKey=c.name;
@@ -162,6 +176,7 @@ public class MainActivity extends Base {
         int old=keep&&sc!=null?sc.getScrollY():0;
         palette();root.removeAllViews();frame.setBackgroundColor(bg);
         w=Store.current(this);city=Store.selected(this);
+        warnings.load(city);
         if(tab==6 && (w==null||day>=w.days.size()))tab=0;
         LinearLayout bar=box(H);pad(bar,10,2,10,2);
         if(tab>=4)add(bar,mini("‹",35,"返回",this::onBackPressed),46,48);
@@ -183,7 +198,7 @@ public class MainActivity extends Base {
         grow(bar,title);
         if(tab==0||tab==1){
             View plus=symbol(5,true);plus.setContentDescription("添加城市");add(bar,touch(plus,0,23,cities::search),46,48);
-        }else if(tab==2||tab==6){
+        }else if(tab==2||tab==6||tab==7){
             View refresh=symbol(6,true);refresh.setContentDescription("更新");add(bar,touch(refresh,0,23,()->sync(true)),46,48);
         }else gap(bar,46);
         add(root,bar,M,59);
@@ -191,13 +206,14 @@ public class MainActivity extends Base {
         sc.setVerticalScrollBarEnabled(false);sc.setFillViewport(true);
         body=box(V);pad(body,16,0,16,24);sc.addView(body,new ScrollView.LayoutParams(M,W));grow(root,sc);
         switch(tab){
-            case 0: if(w==null)onboarding();else today(); break;
+            case 0: warnings.banner(body);if(w==null)onboarding();else today(); break;
             case 1: cities.panel(body);break;
             case 2: if(w==null)onboarding();else travel();break;
             case 3: more();break;
             case 4: settings.themes(body);break;
             case 5: settings.widgets(body);break;
             case 6: detail();break;
+            case 7: warnings.details(body);break;
         }
         if(tab<=3) bottomBar();
         if(old>0){ScrollView saved=sc;sc.post(()->saved.scrollTo(0,old));}
@@ -362,9 +378,9 @@ public class MainActivity extends Base {
     }
     private void sources(){
         LinearLayout b=box(V);
-        String s="天气预报由 Open-Meteo 提供，空气质量使用 CAMS 全球模型估算，按美国 AQI 标度展示。数值经过四舍五入，日降水概率取当日最高值。预报和附近站点实测会有差异。\n\n在线地名由 Open-Meteo 和 GeoNames 提供。开启跟随后，「天气」按你允许的精度定位，坐标取两位小数后用于查询地名、保存地点和获取天气。允许后台定位后，定时更新也会先定位，再查询当地天气。手动选城即停止跟随。";
+        String s="天气预报由 Open-Meteo 提供，空气质量使用 CAMS 全球模型估算，按美国 AQI 标度展示。数值经过四舍五入，日降水概率取当日最高值。预报和附近站点实测会有差异。\n\n中国气象局预警经世界气象组织 SWIC 转发。应用下载预警索引，在本机匹配行政区，再请求相关预警原文。请求不含经纬度，所请求的预警可能反映关注地区。\n\n在线地名由 Open-Meteo 和 GeoNames 提供。开启跟随后，「天气」按你允许的精度定位，坐标取两位小数后用于查询地名、保存地点和获取天气。允许后台定位后，定时更新也会先定位，再查询当地天气。手动选城即停止跟随。";
         TextView text=tx(s,14,ink,false);text.setLineSpacing(dp(4),1);add(b,text,M,W);gap(b,12);
-        String[][] links={{"天气与气象模型","https://open-meteo.com/"},{"空气质量 · CAMS","https://atmosphere.copernicus.eu/"},{"地名 · GeoNames","https://www.geonames.org/"},{"数据许可 · CC BY 4.0","https://creativecommons.org/licenses/by/4.0/"}};
+        String[][] links={{"气象预警 · SWIC","https://severeweather.wmo.int/note.html"},{"天气与气象模型","https://open-meteo.com/"},{"空气质量 · CAMS","https://atmosphere.copernicus.eu/"},{"地名 · GeoNames","https://www.geonames.org/"},{"预报数据许可 · CC BY 4.0","https://creativecommons.org/licenses/by/4.0/"}};
         for(String[] pair:links){
             option(b,pair[0],"",()->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(pair[1])));}catch(Exception e){toast("没有可用的浏览器");}});
             rule(b);
@@ -422,6 +438,7 @@ public class MainActivity extends Base {
             TextView info=tx(explain,13,sub,false);pad(info,0,1,0,14);add(g,info,M,W);
         }
         section(body,"天气通知",null);g=group(body);
+        warnings.settings(g);rule(g);
         Switch digest=new Switch(this);
         digest.setText("早晚天气预报");digest.setTextSize(16);digest.setTextColor(ink);pad(digest,0,12,0,12);
         digest.setChecked(Store.p(this).getBoolean("digest",false)&&getSystemService(NotificationManager.class).areNotificationsEnabled());
@@ -435,8 +452,8 @@ public class MainActivity extends Base {
         add(g,digest,M,W);
         TextView note=tx("按所选城市的当地时间，早上推送今天、晚上推送明天的天气。系统省电可能延迟更新。",13,sub,false);
         note.setLineSpacing(dp(3),1);pad(note,0,0,0,13);add(g,note,M,W);
-        gap(body,21);g=group(body);option(g,"数据来源与隐私","Open-Meteo",this::sources);
+        gap(body,21);g=group(body);option(g,"数据来源与隐私",null,this::sources);
         rule(g);option(g,"更新天气",w==null?"":stale(w),()->{if(city==null)cities.search();else{go(0);sync(true);}});
-        gap(body,24);add(body,center("天气   1.3.1",13,sub,false),M,W);
+        gap(body,24);add(body,center("天气   1.4.0",13,sub,false),M,W);
     }
 }

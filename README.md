@@ -1,8 +1,8 @@
 # 天气
 
-把今天和明天的天气放在同一屏，出门前看逐小时降水概率，安排出游时看未来 15 天的气温走势。可以固定城市，也可以让天气随位置更新。
+把今天和明天的天气放在同一屏，出门前看逐小时降水概率，安排出游时看未来 15 天的气温走势。可以固定城市，也可以让天气随位置更新。开启气象预警通知后，还能收到所选地区气象台发布的预警。
 
-**[下载 APK · v1.3.1](https://github.com/DarkDarkdDarkWine/android-weather/releases/download/v1.3.1/weather-1.3.1.apk)** · **Android 9 及以上** · [发行说明](https://github.com/DarkDarkdDarkWine/android-weather/releases/tag/v1.3.1) · [SHA-256](https://github.com/DarkDarkdDarkWine/android-weather/releases/download/v1.3.1/SHA256SUMS.txt)
+**[下载 APK · v1.4.0](https://github.com/DarkDarkdDarkWine/android-weather/releases/download/v1.4.0/weather-1.4.0.apk)** · **Android 9 及以上** · [发行说明](https://github.com/DarkDarkdDarkWine/android-weather/releases/tag/v1.4.0) · [SHA-256](https://github.com/DarkDarkdDarkWine/android-weather/releases/download/v1.4.0/SHA256SUMS.txt)
 
 [选城市](#选城市) · [桌面小组件](#桌面小组件) · [更新与通知](#更新与通知) · [从源码构建](#从源码构建) · [许可](#许可)
 
@@ -45,6 +45,12 @@
 
 ## 更新与通知
 
+**气象预警**　在「更多 → 天气通知」打开「气象预警通知」，并允许系统通知。它与早晚预报各有独立开关。当前地点有预警时，「今日」顶部会显示提示，点开可查看气象台原文、发布时间、有效期和防御指南（如有）。也可以从「更多 → 查看气象预警」进入，点右上角刷新。
+
+- **提醒范围**　仅查询当前所选地点，支持中国大陆能匹配到行政区划的城市和区县。匹配本级和上级气象台发布且区域码与所选地点相符的预警。关心某一区县时，请直接选择该区县。只选城市时，不会汇总各区县气象台单独发布的预警。「附近」等无法可靠判断所属区域的地点会提示手动选城。
+- **颜色和通知**　红、橙、黄、蓝取自气象台的中文预警标题。新预警和新编号的变更会触发通知，重复刷新同一编号不会反复提醒。点通知可查看该地区的预警列表。切换地区、关闭预警通知或查到预警已解除后，会清除对应通知。
+- **时效**　应用在前台查询预警，开启通知后还会随后台任务约每 15 分钟检查。跟随模式需要后台定位权限才能在后台查询。到期或预警列表超过一小时未更新时会隐藏旧预警。网络、系统省电和数据转发可能导致延迟或遗漏，**「暂未查到预警」不代表当地没有预警**。请以当地气象台发布为准，也可查阅[中央气象台预警信号](https://www.nmc.cn/publish/alarm.html)。
+
 **手动刷新**　在页面顶部下拉到「松开刷新」再松手。「今日」和「出游」只刷新当前地点，「我的」刷新所有城市。跟随模式下会先定位，定位失败时保留上次的预报。
 
 **后台更新**　当前城市约每 15 分钟安排一次检查，其他城市约每小时检查一次。有新鲜缓存时会跳过重复请求。系统可能因休眠、省电或网络状况推迟执行。小组件显示的是本地缓存，重绘组件不一定会重新下载预报。
@@ -58,6 +64,7 @@
 | 首页已经更新，「上次成功取数」却没变 | 「更多 → 后台更新」只记录当前地点上次在后台成功拉取数据的时间。手动刷新不会改动这条记录。 |
 | 打开应用时位置正确，桌面还显示旧地点 | 确认已开启跟随，再检查「更多 → 后台定位」。只允许使用期间定位时，后台会保留跟随地点的上次预报。 |
 | 小组件长时间不更新 | 先手动刷新确认网络可用，再到「更多 → 后台更新 → 应用信息」检查系统的省电和自启动设置。 |
+| 首页有预警，手机没有提醒 | 确认「气象预警通知」已开启，并检查系统通知权限和「气象预警」通知类别。后台跟随还需允许后台定位。 |
 | 位置在区县边界附近，地名有偏差 | 在「更多 → 定位精度」检查精度，或直接手动选城。地名解析失败时，应用可能显示邻近地名或「当前位置」。 |
 
 ## 数据来源与隐私
@@ -65,6 +72,7 @@
 无需账号。城市列表、偏好和预报缓存在本机保存。开启跟随后，坐标四舍五入到小数点后两位，用于解析地名、保存地点及查询预报。后台跟随在更新时定位，任务之间不持续定位。固定城市也需要联网获取新预报。
 
 - 天气预报来自 [Open-Meteo](https://open-meteo.com/en/docs)。空气质量使用 [CAMS 经 Open-Meteo 提供的模型数据](https://open-meteo.com/en/docs/air-quality-api)，按美国 AQI 标度显示，可能与附近站点的实测值不同。
+- 气象预警由各地气象台发布，来自[世界气象组织 SWIC 转发的中国气象局 CAP 预警](https://severeweather.wmo.int/sources.html)，覆盖和时效见[使用说明](https://severeweather.wmo.int/note.html)。应用下载预警列表，在本机匹配行政区，再从 SWIC 下载相关原文。预警请求不发送定位坐标，请求的具体预警可能反映所关注的地区。应用在本机保存预警缓存和近期已通知的编号。
 - 预报数据采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，展示时做了数值舍入、时区转换和排版。项目使用个人非商业用途的免费接口，重新发布或商用前请查阅[服务条款](https://open-meteo.com/en/terms)。
 - 在线地名来自 [GeoNames](https://www.geonames.org/) 和 Open-Meteo。离线检索未命中时，搜索词可能发往在线地名服务。离线城市数据的来源、处理方式与许可见 [NOTICE-cities.txt](NOTICE-cities.txt)。
 - 界面布局参考 MyWeather 的 iPhone 版，插画由本项目用 Android Canvas 绘制。本项目独立运行，与原应用不共享账号、数据或主题库。
@@ -99,11 +107,12 @@ bash build.sh
 | 天气请求与解析 | [Weather.java](src/cn/local/skybook/Weather.java) |
 | 选城与定位 | [Cities.java](src/cn/local/skybook/Cities.java)、[LocationFix.java](src/cn/local/skybook/LocationFix.java) |
 | 缓存、后台任务与通知 | [Store.java](src/cn/local/skybook/Store.java)、[SkyJob.java](src/cn/local/skybook/SkyJob.java) |
+| 预警地区、数据、通知与展示 | [AlertAreas.java](src/cn/local/skybook/AlertAreas.java)、[WarningFeed.java](src/cn/local/skybook/WarningFeed.java)、[Warnings.java](src/cn/local/skybook/Warnings.java)、[WarningPanel.java](src/cn/local/skybook/WarningPanel.java) |
 | 插画与桌面小组件 | [Art.java](src/cn/local/skybook/Art.java)、[SkyWidget.java](src/cn/local/skybook/SkyWidget.java) |
 
 运行 `bash tests/follow.sh --compile-only` 可单独检查测试代码的编译。将 Android SDK 的 `platform-tools` 加入 `PATH`，连接测试设备后，运行 `bash tests/follow.sh`。多台设备同时连接时，用 `ANDROID_SERIAL` 指定目标。
 
-[跟随测试](tests/FollowTest.java)使用内存中的模拟数据，验证跨区移动、手动选城、定位时效与缓存切换。成功时输出 `PASS FollowTest`。实际 GPS、在线预报和系统定时需要另行验证。
+默认测试使用内存中的模拟数据，验证跨区移动、手动选城、定位时效、行政区匹配、预警解析、解除、缓存和通知去重。成功时输出四行 `PASS`。另可运行 `bash tests/follow.sh --live`，从设备联网查询上海市级预警，不改变应用设置或发送通知。实际 GPS、通知送达和系统定时需要另行验证。
 
 </details>
 

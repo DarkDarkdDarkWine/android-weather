@@ -139,7 +139,10 @@ public final class SkyJob extends JobService {
             }
             boolean pushed=SkyWidget.refresh(SkyJob.this);
             if(pushed && ok && due)Log.i(TAG,"widget refresh complete job="+id);
-            return ok && pushed && updateOthers(key);
+            // The warning service can still be available if the forecast request failed.
+            boolean warningsOk=!active() || !Store.p(c).getBoolean(Warnings.ENABLED,false)
+                || Warnings.check(c,ticket,false);
+            return ok && pushed && updateOthers(key) && warningsOk;
         }
         boolean updateOthers(String key){
             if(id==Store.PERIODIC){
